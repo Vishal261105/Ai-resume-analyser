@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Pune &amp; PCMC Jobs | ResumeAI</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .app-shell { max-width: 1050px; margin: 30px auto; padding: 0 20px; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .topbar nav a { margin-left: 16px; text-decoration: none; color: #334155; font-weight: 500; }
+        .topbar nav a:hover { color: #2563eb; }
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .filter-bar input, .filter-bar select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; flex: 1; min-width: 150px; }
+        .filter-bar button { padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .job-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+        .job-card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        .job-card h3 { margin: 0 0 6px; color: #0f172a; }
+        .company { color: #2563eb; font-weight: 600; margin-bottom: 10px; }
+        .meta { font-size: 14px; color: #475569; margin: 4px 0; }
+        .skills { margin: 12px 0; font-size: 13px; color: #334155; background: #f1f5f9; padding: 8px 10px; border-radius: 6px; }
+        .apply-btn { display: inline-block; padding: 8px 14px; background: #0f172a; color: #fff; text-decoration: none; border-radius: 6px; font-size: 14px; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="topbar">
+        <strong>ResumeAI</strong>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/jobs}">Pune &amp; PCMC Jobs</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </div>
+
+    <h2>Jobs in Pune &amp; PCMC</h2>
+
+    <form class="filter-bar" method="get" th:action="@{/jobs}">
+        <input type="text" name="keyword" placeholder="Skill, title or company (e.g. Java)" th:value="${keyword}">
+        <select name="city">
+            <option value="">All Cities</option>
+            <option value="Pune" th:selected="${city == 'Pune'}">Pune</option>
+            <option value="PCMC" th:selected="${city == 'PCMC'}">PCMC</option>
+        </select>
+        <select name="area">
+            <option value="">All Areas</option>
+            <option value="Hinjewadi" th:selected="${area == 'Hinjewadi'}">Hinjewadi</option>
+            <option value="Wakad" th:selected="${area == 'Wakad'}">Wakad</option>
+            <option value="Baner" th:selected="${area == 'Baner'}">Baner</option>
+            <option value="Kharadi" th:selected="${area == 'Kharadi'}">Kharadi</option>
+            <option value="Pimpri" th:selected="${area == 'Pimpri'}">Pimpri</option>
+            <option value="Chinchwad" th:selected="${area == 'Chinchwad'}">Chinchwad</option>
+        </select>
+        <button type="submit">Search</button>
+    </form>
+<form class="match-form" th:action="@{/jobs/match-resume}" method="post" enctype="multipart/form-data">
+    <input type="file" name="resume" accept="application/pdf,.pdf" required />
+    <button type="submit">Match Resume</button>
+</form>
+
+<div th:if="${matchedJobs != null}">
+    <h3 class="match-section-title">Recommended Roles</h3>
+    <div class="job-grid" style="margin-bottom: 24px;">
+        <div class="job-card" th:each="item : ${matchedJobs}">
+            <span class="match-badge" th:text="${item.score} + '% match'">0% match</span>
+            <h3 th:text="${item.job.title}">Role</h3>
+            <div class="company" th:text="${item.job.company}">Company</div>
+            <div class="meta" th:text="${item.job.area} + ', ' + ${item.job.city}">Location</div>
+            <div class="skills" th:text="'Skills: ' + ${item.job.requiredSkills}">Skills</div>
+            <button type="button"
+                    class="apply-btn"
+                    th:attr="data-job-id=${item.job.id}, data-job-title=${item.job.title}, data-company=${item.job.company}"
+                    onclick="openApplyModal(this)">Apply Now</button>
+        </div>
+    </div>
+</div>
+    <div class="job-grid">
+        <div class="job-card" th:each="job : ${jobs}">
+            <h3 th:text="${job.title}">Job Title</h3>
+            <div class="company" th:text="${job.company}">Company</div>
+            <div class="meta" th:text="${job.area} + ', ' + ${job.city} + ' • ' + ${job.workMode}">Location</div>
+            <div class="meta" th:text="'Package: ' + ${job.salaryLpa}">Package</div>
+            <div class="skills" th:text="'Skills: ' + ${job.requiredSkills}">Skills</div>
+        <button type="button"
+        class="apply-btn"
+        th:attr="data-job-id=${job.id}, data-job-title=${job.title}, data-company=${job.company}"
+        onclick="openApplyModal(this)">Apply Now</button>
+        
+    </div>
+
+    <p th:if="${#lists.isEmpty(jobs)}" style="margin-top:20px; color:#64748b;">
+        No jobs matched your search. Try clearing the filters.
+    </p>
+</div>
+<div id="applyModal" style="display:none; position:fixed; inset:0; z-index:1000; background:rgba(0,0,0,0.55); align-items:center; justify-content:center; overflow-y:auto; padding:16px;">
+  <div style="background:#fff; padding:20px; border-radius:8px; width:100%; max-width:520px; max-height:85vh; overflow-y:auto; box-sizing:border-box;">
+    <h3 id="applyModalTitle">Apply</h3>
+    <form th:action="@{/jobs/apply}" method="post" enctype="multipart/form-data"
+      style="display:flex; flex-direction:column; gap:10px;">
+    <input type="hidden" id="applyJobId" name="jobId" />
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantName">Name</label>
+        <input id="applicantName" type="text" name="applicantName" required />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantEmail">Email</label>
+        <input id="applicantEmail" type="email" name="email" required />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantPhone">Phone</label>
+        <input id="applicantPhone" type="text" name="phone" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantLocation">Location</label>
+        <input id="applicantLocation" type="text" name="location" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantQualification">Qualification</label>
+        <input id="applicantQualification" type="text" name="qualification" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="applicantExperience">Experience</label>
+        <input id="applicantExperience" type="text" name="experience" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="expectedCtc">Expected CTC</label>
+        <input id="expectedCtc" type="text" name="expectedCtc" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="profileUrl">Profile URL</label>
+        <input id="profileUrl" type="url" name="profileUrl" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="resumeFile">Resume</label>
+        <input id="resumeFile" type="file" name="resumeFile" accept=".pdf,.doc,.docx" />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="supportingDocs">Supporting Docs</label>
+        <input id="supportingDocs" type="file" name="supportingDocs" multiple />
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:4px;">
+        <label for="coverNote">Cover Note</label>
+        <textarea id="coverNote" name="coverNote" rows="3"></textarea>
+    </div>
+
+    <div style="display:flex; gap:8px; margin-top:6px;">
+        <button type="submit">Submit</button>
+        <button type="button" onclick="closeApplyModal()">Cancel</button>
+    </div>
+</form>
+<div id="applyThankYou" style="display:none; text-align:center; padding: 30px 10px;">
+    <div style="font-size:48px; color:#16a34a; margin-bottom:10px;">&#10004;</div>
+    <h3 id="applyThankYouTitle" style="margin-bottom:8px; color:#0f172a;">Thank you!</h3>
+    <p id="applyThankYouText" style="color:#475569; margin-bottom:20px;">
+        Thank you for your information. We will inform you soon.
+    </p>
+    <button type="button" onclick="closeApplyModal()"
+            style="padding:10px 24px; background:#2563eb; color:#fff; border:none; border-radius:6px; cursor:pointer;">
+        Done
+    </button>
+</div>
+<script th:inline="javascript">
+    const currentUsername = /*[[${username}]]*/ "";
+    let selectedJobLabel = "";
+
+    function openApplyModal(btn) {
+        const title = btn.dataset.jobTitle || "this role";
+        const company = btn.dataset.company || "";
+        selectedJobLabel = company ? `${title} at ${company}` : title;
+
+        document.getElementById("applyJobId").value = btn.dataset.jobId || "";
+        document.getElementById("applyModalTitle").textContent = `Apply — ${selectedJobLabel}`;
+        document.querySelector("#applyModal form").style.display = "block";
+        document.getElementById("applyThankYou").style.display = "none";
+        document.getElementById("applyModal").style.display = "flex";
+    }
+
+    function closeApplyModal() {
+        document.getElementById("applyModal").style.display = "none";
+    }
+
+    document.querySelector("#applyModal form").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        try {
+            const res = await fetch(this.action, {
+                method: "POST",
+                body: new FormData(this)
+            });
+            if (res.ok) {
+                const namePart = currentUsername ? `, ${currentUsername}` : "";
+                document.getElementById("applyThankYouTitle").textContent = `Thank you${namePart}!`;
+                document.getElementById("applyThankYouText").textContent =
+                    `Thank you for applying for ${selectedJobLabel}. We will inform you soon.`;
+                this.reset();
+                this.style.display = "none";
+                document.getElementById("applyThankYou").style.display = "block";
+            } else {
+                document.getElementById("applyThankYouTitle").textContent = "Submission failed";
+                document.getElementById("applyThankYouText").textContent =
+                    `Could not submit (${res.status}). Please try again.`;
+                this.style.display = "none";
+                document.getElementById("applyThankYou").style.display = "block";
+            }
+        } catch (err) {
+            document.getElementById("applyThankYouTitle").textContent = "Network error";
+            document.getElementById("applyThankYouText").textContent = err.message;
+            this.style.display = "none";
+            document.getElementById("applyThankYou").style.display = "block";
+        }
+    });
+</script>
+</body>
+</html>

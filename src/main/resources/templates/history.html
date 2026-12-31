@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Analysis History | ResumeAI</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <style>
+        .app-shell { max-width: 1050px; margin: 30px auto; padding: 0 20px; font-family: system-ui, -apple-system, sans-serif; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; background: #fff; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .topbar nav a { margin-left: 16px; text-decoration: none; color: #334155; font-weight: 500; }
+        .topbar nav a:hover { color: #2563eb; }
+        .card { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.06); }
+        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { color: #475569; background: #f8fafc; }
+        .score { font-weight: 700; color: #16a34a; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div class="topbar">
+        <strong>ResumeAI</strong>
+        <nav>
+            <a th:href="@{/dashboard}">Dashboard</a>
+            <a th:href="@{/analyze}">Analyze Resume</a>
+            <a th:href="@{/history}">History</a>
+            <a th:href="@{/jobs}">Pune &amp; PCMC Jobs</a>
+            <a th:href="@{/logout}">Logout</a>
+        </nav>
+    </div>
+
+    <div class="card">
+        <h2>Saved Resume Analyses</h2>
+        <table th:if="${!#lists.isEmpty(analyses)}">
+            <thead>
+                <tr>
+                    <th>Target Role</th>
+                    <th>Score</th>
+                    <th>Matched Skills</th>
+                    <th>Missing Skills</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="item : ${analyses}">
+                    <td th:text="${item.targetRole}">Role</td>
+                    <td class="score" th:text="${item.score} + '%'">0%</td>
+                    <td th:text="${item.matchedSkills}">Matched</td>
+                    <td th:text="${item.missingSkills}">Missing</td>
+                    <td th:text="${#temporals.format(item.createdAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(analyses)}" style="color:#64748b;">
+            No analyses yet. <a th:href="@{/analyze}">Run your first resume check</a>.
+        </p>
+    </div>
+</div>
+</body>
+</html>

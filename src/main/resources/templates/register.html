@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | ResumeAI</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f3f4f6;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+    }
+    .auth-card {
+      background: #fff;
+      width: 100%;
+      max-width: 400px;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    h2 { margin-top: 0; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 6px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .auth-footer a {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .error {
+      color: #dc2626;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <h2>Create Account</h2>
+
+    <div class="error" th:if="${error}" th:text="${error}"></div>
+
+    <form method="post" th:action="@{/register}">
+      <label for="fullName">Full Name</label>
+      <input id="fullName" type="text" name="fullName" required>
+
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password" required>
+
+      <button type="submit">Register</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a th:href="@{/login}">Login</a>
+    </div>
+  </div>
+</body>
+</html>
